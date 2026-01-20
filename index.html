@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Responsive Student Information System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(120deg, #e0eafc, #cfdef3);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .app-title {
+        background: linear-gradient(90deg, #1d3557, #457b9d);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .card {
+        border-radius: 18px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    label {
+        font-weight: 600;
+        color: #1d3557;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #457b9d, #1d3557);
+        border: none;
+        border-radius: 12px;
+        padding: 12px 30px;
+        transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+
+    .search-box {
+        border-radius: 14px;
+        padding: 14px;
+        font-size: 15px;
+    }
+
+    table {
+        font-size: 14px;
+    }
+
+    thead {
+        background: #1d3557;
+        color: white;
+    }
+
+    tbody tr:hover {
+        background-color: #f1f7ff;
+    }
+
+    .minor {
+        background-color: #ffe3e3 !important;
+        font-weight: 600;
+    }
+
+    .action-btn {
+        border-radius: 10px;
+        padding: 6px 12px;
+        margin: 2px;
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 30px;
+        font-size: 13px;
+        color: #555;
+    }
+
+    @media (max-width: 576px) {
+        .app-title h2 {
+            font-size: 20px;
+        }
+
+        .btn-primary {
+            width: 100%;
+        }
+
+        table {
+            font-size: 12px;
+        }
+
+        .action-btn {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .app-title h2 {
+            font-size: 24px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <div class="app-title mb-4">
+        <h2>Student Information System</h2>
+        <p class="mb-0">Midterm Activity 3 – Interactive Form & Table</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <input type="hidden" id="editIndex">
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label>Last Name</label>
+                    <input type="text" id="lname" class="form-control">
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label>First Name</label>
+                    <input type="text" id="fname" class="form-control">
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label>Middle Name</label>
+                    <input type="text" id="mname" class="form-control">
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label>Birthdate</label>
+                    <input type="date" id="birthdate" class="form-control">
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label>Course</label>
+                    <select id="course" class="form-select">
+                        <option value="">Select Course</option>
+                        <option>BSIT</option>
+                        <option>BSBA</option>
+                        <option>BSED</option>
+                        <option>BEED</option>
+                        <option>BSHM</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <label>Year Level</label>
+                    <select id="year" class="form-select">
+                        <option value="">Select Year</option>
+                        <option>1st Year</option>
+                        <option>2nd Year</option>
+                        <option>3rd Year</option>
+                        <option>4th Year</option>
+                    </select>
+                </div>
+
+                <div class="col-12 text-end">
+                    <button class="btn btn-primary mt-2" onclick="saveStudent()" id="btnSave">
+                        Add Student
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="text" id="search" class="form-control search-box mb-3"
+           placeholder="Search student..." onkeyup="displayStudents()">
+
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-bordered text-center mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Course</th>
+                            <th>Year</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 Student Management System
+    </footer>
+</div>
+
+<script>
+let students = [];
+
+function calculateAge(birthdate) {
+    let b = new Date(birthdate);
+    let t = new Date();
+    let age = t.getFullYear() - b.getFullYear();
+    if (t < new Date(b.setFullYear(t.getFullYear()))) age--;
+    return age;
+}
+
+function saveStudent() {
+    let lname = lnameInput.value.trim();
+    let fname = fnameInput.value.trim();
+    let mname = mnameInput.value.trim();
+    let birthdate = birthdateInput.value;
+    let course = courseInput.value;
+    let year = yearInput.value;
+    let editIndex = editIndexInput.value;
+
+    if (!lname || !fname || !birthdate || !course || !year) {
+        alert("Please fill out all required fields.");
+        return;
+    }
+
+    let student = { lname, fname, mname, birthdate, age: calculateAge(birthdate), course, year };
+
+    if (editIndex === "") students.push(student);
+    else {
+        students[editIndex] = student;
+        btnSave.innerHTML = "➕ Add Student";
+        editIndexInput.value = "";
+    }
+
+    clearForm();
+    displayStudents();
+}
+
+function displayStudents() {
+    studentTable.innerHTML = "";
+    let search = searchInput.value.toLowerCase();
+
+    students.forEach((s, i) => {
+        if (s.lname.toLowerCase().includes(search) || s.fname.toLowerCase().includes(search)) {
+            let row = document.createElement("tr");
+            if (s.age < 18) row.classList.add("minor");
+
+            row.innerHTML = `
+                <td>${i + 1}</td>
+                <td>${s.lname}, ${s.fname} ${s.mname}</td>
+                <td>${s.age}</td>
+                <td>${s.course}</td>
+                <td>${s.year}</td>
+                <td>
+                    <button class="btn btn-warning btn-sm action-btn" onclick="editStudent(${i})">Edit</button>
+                    <button class="btn btn-danger btn-sm action-btn" onclick="deleteStudent(${i})">Delete</button>
+                </td>`;
+            studentTable.appendChild(row);
+        }
+    });
+}
+
+function editStudent(i) {
+    let s = students[i];
+    lnameInput.value = s.lname;
+    fnameInput.value = s.fname;
+    mnameInput.value = s.mname;
+    birthdateInput.value = s.birthdate;
+    courseInput.value = s.course;
+    yearInput.value = s.year;
+    editIndexInput.value = i;
+    btnSave.innerHTML = "💾 Update Student";
+}
+
+function deleteStudent(i) {
+    if (confirm("Delete this student?")) {
+        students.splice(i, 1);
+        displayStudents();
+    }
+}
+
+function clearForm() {
+    lnameInput.value = fnameInput.value = mnameInput.value = "";
+    birthdateInput.value = courseInput.value = yearInput.value = "";
+}
+
+const lnameInput = document.getElementById("lname");
+const fnameInput = document.getElementById("fname");
+const mnameInput = document.getElementById("mname");
+const birthdateInput = document.getElementById("birthdate");
+const courseInput = document.getElementById("course");
+const yearInput = document.getElementById("year");
+const studentTable = document.getElementById("studentTable");
+const editIndexInput = document.getElementById("editIndex");
+const btnSave = document.getElementById("btnSave");
+const searchInput = document.getElementById("search");
+</script>
+
+</body>
+</html>
